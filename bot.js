@@ -24,34 +24,33 @@ async function startAternos() {
     console.log('前往伺服器控制面板...');
     await page.goto('https://aternos.org/server/', { waitUntil: 'networkidle2' });
 
-    // 等待網頁完全載入
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    // 額外等待 5 秒，讓頁面上的伺服器狀態與按鈕完整載入
+    console.log('等待頁面按鈕載入...');
+    await new Promise(resolve => setTimeout(resolve, 5000));
 
-    // 嘗試多種方式尋找並點擊開機按鈕
-    try {
-        console.log('尋找開機按鈕中...');
+    // 透過更精準的腳本尋找並點擊啟動按鈕
+    const clicked = await page.evaluate(() => {
+        // 尋找所有按鈕或可點擊元素
+        const elements = Array.from(document.querySelectorAll('.server-start-button, button, .btn'));
+        const target = elements.find(el => 
+            el.offsetParent !== null && 
+            (el.textContent.includes('啟動') || el.textContent.includes('Start'))
+        );
         
-        // 透過按鈕文字（啟動 / Start）來尋找
-        const clicked = await page.evaluate(() => {
-            const buttons = Array.from(document.querySelectorAll('div, button, a'));
-            const startBtn = buttons.find(el => el.innerText && (el.innerText.includes('啟動') || el.innerText.includes('Start')) && el.offsetParent !== null);
-            if (startBtn) {
-                startBtn.click();
-                return true;
-            }
-            return false;
-        });
-
-        if (clicked) {
-            console.log('成功點擊開機按鈕！');
-        } else {
-            console.log('未找到開機按鈕，可能伺服器已經在開機中、排隊中，或是已開機。');
+        if (target) {
+            target.click();
+            return true;
         }
-    } catch (e) {
-        console.log('點擊過程發生錯誤：', e);
+        return false;
+    });
+
+    if (clicked) {
+        console.log('✅ 成功觸發開機按鈕！');
+    } else {
+        console.log('❌ 找不到開機按鈕，可能伺服器已經在開機、排隊中，或是 Cookie 失效。');
     }
 
-    // 等待 5 秒讓指令送出後關閉
+    // 保留畫面 5 秒確認指令送出
     await new Promise(resolve => setTimeout(resolve, 5000));
     await browser.close();
 }
