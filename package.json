@@ -1,0 +1,9 @@
+{
+  "name": "aternos-starter",
+  "version": "1.0.0",
+  "description": "Aternos Auto Starter",
+  "main": "bot.js",
+  "dependencies": {
+    "puppeteer": "^22.0.0"
+  }
+}
