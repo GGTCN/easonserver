@@ -1,0 +1,24 @@
+name: Aternos Auto Starter
+
+on:
+  workflow_dispatch: # 讓你可以隨時手動在網頁上按按鈕執行
+
+jobs:
+  start-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Node.js 環境
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安裝套件
+        run: npm install
+
+      - name: 執行開機腳本
+        env:
+          ATERNOS_COOKIE: ${{ secrets.ATERNOS_COOKIE }}
+        run: node bot.js
